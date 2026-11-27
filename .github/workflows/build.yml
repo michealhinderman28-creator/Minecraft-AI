@@ -13,6 +13,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,16 +29,33 @@ jobs:
         with:
           channel: stable
 
+      - name: Check files
+        run: |
+          pwd
+          ls -la
+          ls -la lib
+
       - name: Create Android project
         run: flutter create --platforms=android --project-name minecraft_ai .
 
       - name: Get dependencies
-        run: flutter pub get
+        run: flutter pub get -v
 
       - name: Build APK
-        run: flutter build apk --release
+        run: |
+          flutter doctor -v
+          flutter build apk --release -v 2>&1 | tee build.log
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Minecraft-AI-Build-Log
+          path: build.log
+          if-no-files-found: ignore
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: Minecraft-AI-APK
